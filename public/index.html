@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Task6 - User Authentication</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        body {
+            height: 100vh;
+            background: linear-gradient(135deg, #4e73df, #1cc88a);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            width: 380px;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(12px);
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+            color: white;
+            transition: 0.3s ease;
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px;
+            margin: 8px 0;
+            border-radius: 8px;
+            border: none;
+            outline: none;
+        }
+
+        button {
+            width: 100%;
+            padding: 10px;
+            margin-top: 10px;
+            border: none;
+            border-radius: 8px;
+            background: #ffffff;
+            color: #4e73df;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background: #ddd;
+        }
+
+        .toggle {
+            text-align: center;
+            margin-top: 15px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .toggle:hover {
+            text-decoration: underline;
+        }
+
+        .dashboard {
+            display: none;
+            text-align: center;
+        }
+
+        .logout {
+            background: #ff4b5c;
+            color: white;
+            margin-top: 20px;
+        }
+
+        .logout:hover {
+            background: #e63946;
+        }
+
+        .message {
+            text-align: center;
+            margin-top: 10px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container" id="authBox">
+
+    <h2 id="formTitle">Login</h2>
+
+    <input type="text" id="username" placeholder="Username">
+    <input type="password" id="password" placeholder="Password">
+
+    <button onclick="submitForm()">Submit</button>
+
+    <div class="message" id="message"></div>
+
+    <div class="toggle" onclick="toggleForm()">
+        Don't have an account? Register
+    </div>
+
+</div>
+
+<div class="container dashboard" id="dashboard">
+    <h2>Welcome 🎉</h2>
+    <p>You are successfully logged in.</p>
+    <button class="logout" onclick="logout()">Logout</button>
+</div>
+
+<script>
+    let isLogin = true;
+
+    function toggleForm() {
+        isLogin = !isLogin;
+        document.getElementById("formTitle").innerText = isLogin ? "Login" : "Register";
+        document.querySelector(".toggle").innerText = isLogin
+            ? "Don't have an account? Register"
+            : "Already have an account? Login";
+        document.getElementById("message").innerText = "";
+    }
+
+    async function submitForm() {
+        const username = document.getElementById("username").value;
+        const password = document.getElementById("password").value;
+
+        const url = isLogin ? "/login" : "/register";
+
+        const res = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ username, password })
+        });
+
+        const data = await res.json();
+        document.getElementById("message").innerText = data.message;
+
+        if (data.token) {
+            localStorage.setItem("token", data.token);
+            showDashboard();
+        }
+    }
+
+    function showDashboard() {
+        document.getElementById("authBox").style.display = "none";
+        document.getElementById("dashboard").style.display = "block";
+    }
+
+    function logout() {
+        localStorage.removeItem("token");
+        document.getElementById("dashboard").style.display = "none";
+        document.getElementById("authBox").style.display = "block";
+    }
+</script>
+
+</body>
+</html>
